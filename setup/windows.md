@@ -2,7 +2,8 @@
 
 This guide sets up a Windows 11 laptop for the whole course.
 Everything runs on Windows, and **Git Bash is your terminal**, inside VS Code.
-Do Part 1 in week 1 and Part 2 in week 2. After each step, run its check before you go on.
+Steps 1 and 2 belong to Launchpad task 11 (week 1). Part 1, Steps 3 to 7, is Launchpad task 28, "Finish the laptop, part 1", which also runs the uv project test of Step 12. Part 2, Steps 8 to 10, is Launchpad task 29, "Finish the laptop, part 2". Both are in week 2.
+After each step, run its check before you go on.
 
 The versions the course uses are in [`VERSIONS.md`](../VERSIONS.md).
 
@@ -20,10 +21,10 @@ The versions the course uses are in [`VERSIONS.md`](../VERSIONS.md).
 |---|---|---|
 | Git and Git Bash | Windows | Week 1 |
 | VS Code | Windows | Week 1 |
-| uv and Python 3.12 | Windows | Week 1 |
-| The course kit | Windows, in your home folder: `~/de-kit` | Week 2 |
-| WSL 2 (a Linux system inside Windows) | Windows; Docker Desktop runs on it | Week 2 |
-| Docker Desktop | Windows, with the WSL 2 engine | Week 2 |
+| uv and Python 3.12 | Windows | Week 2 (Launchpad task 28) |
+| The course kit | Windows, in your home folder: `~/de-kit` | Week 2 (Launchpad task 28) |
+| WSL 2 (a Linux system inside Windows) | Windows; Docker Desktop runs on it | Week 2 (Launchpad task 29) |
+| Docker Desktop | Windows, with the WSL 2 engine | Week 2 (Launchpad task 29) |
 | PostgreSQL, the S3 emulator, Airflow, Spark, Kafka | Docker containers from the kit's data lab, never installed on Windows | From the map weeks |
 | AWS CLI | Windows | P5, from [`datalab/storage/README.md`](../datalab/storage/README.md) |
 | k3d and kubectl | Windows | P4, from [`datalab/k3d/README.md`](../datalab/k3d/README.md) |
@@ -32,7 +33,7 @@ The versions the course uses are in [`VERSIONS.md`](../VERSIONS.md).
 
 Run every course command in **Git Bash**, unless a step says PowerShell.
 
-## Part 1, week 1: Git, VS Code, uv and Python
+## Part 1: Git, VS Code, uv, Python and the course kit
 
 ### Step 1: Git for Windows
 
@@ -60,7 +61,7 @@ Check it in Git Bash: `code --version` prints a version number.
 
 This is the same as the setting `"terminal.integrated.defaultProfile.windows": "Git Bash"`.
 
-Check it: open a new terminal with Ctrl+`. The prompt shows `MINGW64`, and `uname -s` prints a line that starts with `MINGW64`.
+Check it: open a new terminal (Terminal, then New Terminal in the top menu). The prompt shows `MINGW64`, and `uname -s` prints a line that starts with `MINGW64`.
 
 ### Step 4: Line endings
 
@@ -70,14 +71,21 @@ Linux containers need LF: a script saved with CRLF fails inside a container with
 1. In VS Code, open **Settings** (Ctrl+,) and search for `eol`.
 2. Set **Files: Eol** to `\n`. This is the setting `"files.eol": "\n"`.
 
-Check it: open a new file. The status bar at the bottom right shows `LF`, not `CRLF`.
-Your course repository's `.gitattributes` file keeps Git on LF as well.
+Check it in Git Bash:
+
+```bash
+grep eol "$APPDATA/Code/User/settings.json"
+```
+
+You see `"files.eol": "\n"`. If it prints nothing, set Files: Eol under the **User** tab of Settings, not Workspace.
+A new file now shows `LF`, not `CRLF`, in the status bar at the bottom right.
+Your course repository's `.gitattributes` file, which you create in Launchpad task 28, keeps Git on LF as well.
 
 ### Step 5: uv and Python 3.12
 
-uv installs Python and runs your programs. Run this in **PowerShell**:
+uv installs Python and runs your programs. Run this in Git Bash (it starts PowerShell for the installer):
 
-```powershell
+```bash
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
@@ -99,7 +107,7 @@ uv run --no-project python --version
 
 You see `Python 3.12.` and more numbers. uv's Python is the only Python you need. When a course command says `uv run`, uv starts this Python for you.
 
-Your first uv project comes in week 2. Do Step 12 before it: it checks that Windows lets uv projects run on your laptop. In each new project, pin the version in the project too, right after `uv init`:
+Your first uv project comes in Launchpad task 31. Do Step 12's uv project test before it (task 28 asks for it): it checks that Windows lets uv projects run on your laptop. In each new project, pin the version in the project too, right after `uv init`:
 
 ```bash
 uv init --bare --python 3.12
@@ -111,9 +119,9 @@ uv python pin 3.12
 ### Step 6: Python and UTF-8
 
 In Git Bash, Python cannot print characters such as `₹` or `█` through a pipe or into a file, unless UTF-8 mode is on.
-Turn it on once, in **PowerShell**:
+Turn it on once, in Git Bash:
 
-```powershell
+```bash
 setx PYTHONUTF8 1
 ```
 
@@ -127,14 +135,20 @@ uv run --no-project python -c "print('₹1,250.50 █')" | cat
 
 You see `₹1,250.50 █`. An error that names `charmap` means the setting is not on yet: reopen VS Code.
 
-## Part 2, week 2: the course kit, WSL 2, Docker Desktop and Smart App Control
-
 ### Step 7: Clone the course kit
 
-Clone the kit into your home folder with the `git clone` command in the kit's [`README.md`](../README.md), under "Get the kit". It makes the folder `~/de-kit`, which is `C:\Users\<your name>\de-kit`.
+Clone the kit into your home folder, in Git Bash:
+
+```bash
+cd ~ && git clone https://github.com/Anaxionai/de-v3-kit.git de-kit
+```
+
+It makes the folder `~/de-kit`, which is `C:\Users\<your name>\de-kit`. The kit's [`README.md`](../README.md) gives the same command, under "Get the kit".
 Keep it next to your course repository, never inside it. When a task says so, update it with `git pull` in that folder.
 
 Check it: `ls ~/de-kit` lists `README.md`, `VERSIONS.md`, `setup` and `datalab`.
+
+## Part 2: WSL 2, Docker Desktop and Smart App Control
 
 ### Step 8: WSL 2
 
